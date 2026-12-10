@@ -12,7 +12,7 @@ Memoria del proyecto entre sesiones de trabajo. El agente lee la sección **Esta
 | Fecha | _(AAAA-MM-DD)_ |
 | Siguiente paso | Auditar el código legado existente |
 | Progreso | 0 / 7 |
-| Deuda técnica conocida | _(resumen corto; detalle en docs/auditoria-legado.md)_ |
+| Deuda técnica conocida | Posible doble cobro y facturas sin prefijo en cobros por pedido; credencial en `alembic.ini`; dependencias vulnerables; CI solo en `main`; `docker compose up` no levanta la API; cobro y pedido en funciones muy largas; 9 scripts de prueba desactualizados. Detalle en `docs/auditoria-legado.md`. |
 
 ---
 
