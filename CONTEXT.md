@@ -18,9 +18,11 @@ Memoria del proyecto entre sesiones de trabajo. El agente lee la sección **Esta
 
 ## Mi perfil
 
-- Rol actual y experiencia: _(p. ej., backend 3 años, frontend 1 año)_
+- Rol actual y experiencia: semi senior
 - Lo que quiero lograr con este producto: _(una frase)_
-- Horas por semana disponibles: _(número)_
+- Horas por semana disponibles: 10
+- Stack que manejo: PostgreSQL / SQLAlchemy, Docker / CI-CD
+- Fecha objetivo: 2027-01-31
 
 ## Stack
 
