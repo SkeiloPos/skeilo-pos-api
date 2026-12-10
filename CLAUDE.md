@@ -4,8 +4,8 @@
 
 ## Producto
 
-- Nombre: _(nombre del producto)_
-- En una frase: _(qué hace, para quién y qué problema resuelve)_
+- Nombre: Skeilo POS
+- En una frase: Skeilo POS es un punto de venta para heladerías que permite al dueño manejar pedidos, cobro, caja e inventario en un solo sistema.
 - Fuentes de verdad, en este orden: `docs/auditoria-legado.md` → `docs/ficha-producto.md` → `docs/prd.md` → `specs/` → `docs/adr/`.
 
 ## Cómo trabajamos
