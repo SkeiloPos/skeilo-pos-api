@@ -141,6 +141,14 @@ La prioridad es un juicio del auditor. Los conteos salen de análisis estático.
 
 No se encontraron claves con formato reconocible (AWS, Resend, Stripe, GitHub, claves privadas) en el historial, y `.env` nunca se versionó.
 
+### Secretos: pendientes para la fase de despliegue
+
+Las contraseñas anotadas arriba **siguen en el código a propósito**: en esta fase no se borran. El repositorio es público, así que hay que darlas por expuestas.
+
+- Confirmar que producción no usa ninguna; si usa alguna, cambiarla sin esperar a esa fase.
+- Al desplegar, tomar los secretos de variables de entorno o del gestor de secretos, con valores nuevos.
+- Borrarlas de los archivos no las quita del historial: lo que las inutiliza es cambiarlas.
+
 ## 6. Flujos críticos y tests de caracterización
 
 | Flujo | Por qué es crítico | Test de caracterización |

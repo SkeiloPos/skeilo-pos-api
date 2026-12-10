@@ -30,6 +30,11 @@ _(Describe el stack real del proyecto existente: lenguaje, framework, pruebas, C
 
 Entradas nuevas **arriba**. No se reescriben las anteriores.
 
+### Fase 1 · Auditoría del código legado · 2026-12-09
+- Hicimos: auditoría de stack, build, tests, CI, deuda y secretos en `docs/auditoria-legado.md` (PR #109, fusionado en `develop`).
+- Hallazgos: se escribió el primer test de caracterización del cobro, en verde; fija un doble cobro posible y facturas sin prefijo.
+- Siguiente paso: fase 2, ficha de producto (`docs/guias/02-ficha-producto/`).
+
 ```
 ### Fase N · Título · AAAA-MM-DD
 - Entregable: …
