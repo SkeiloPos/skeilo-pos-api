@@ -434,17 +434,22 @@ def _charge_session(
     for order in orders:
         order.payment_status = "PAID"
 
-    # Spec 153 (FR-001/FR-002, contracts/table-session-charge.md): con el
-    # módulo de Cocina activo, cobrar y enviar a cocina son un solo paso --
-    # cada pedido de mesa que esta operación deja en `payment_status='PAID'`
-    # se envía de inmediato, reusando la misma transición idempotente de
+    # Historia "envío a cocina opcional al cobrar": antes (spec 153,
+    # FR-001/FR-002, contracts/table-session-charge.md), con el módulo de
+    # Cocina activo, cobrar enviaba siempre a cocina como parte del mismo
+    # paso -- sin que el cajero pudiera decidir. Ahora es opt-in explícito vía
+    # `data.send_to_kitchen` (default False): solo si lo pide, cada pedido de
+    # mesa que esta operación deja en `payment_status='PAID'` se envía de
+    # inmediato, reusando la misma transición idempotente de
     # `send_to_kitchen` (`_apply_kitchen_send`, no-op si ya tiene
     # `kitchen_status`). Acotado a `orders` (lo que esta llamada acaba de
     # cobrar): un pedido ya `PAID` antes de esta operación -- p. ej. cuenta
     # dividida vía `OrderPaymentAttempt` que todavía no complete el 100% de
     # la sesión -- no está en `orders` (`_billable_orders` lo excluye) y no
-    # se toca aquí; se evaluará en el próximo cobro que sí lo incluya.
-    if tenant is not None and has_module_access(db, tenant, "cocina"):
+    # se toca aquí; se evaluará en el próximo cobro que sí lo incluya. Si no
+    # se pide aquí, el pedido queda cobrado con `kitchen_status=NULL`, listo
+    # para enviarse manualmente vía `POST /orders/{id}/send-to-kitchen`.
+    if data.send_to_kitchen and tenant is not None and has_module_access(db, tenant, "cocina"):
         for order in orders:
             if order.dining_table_id is not None:
                 _apply_kitchen_send(order, requires_prior_payment=True)

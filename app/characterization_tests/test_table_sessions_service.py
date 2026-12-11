@@ -458,12 +458,34 @@ class TestTableSessionsService(unittest.TestCase):
 
     # -------------------------- spec 153: cobro previo a cocina (US1/US3) --------
 
-    def test_charge_session_con_cocina_activa_envia_a_cocina_tras_cobrar(self):
-        """Comportamiento NUEVO (spec 153, FR-001/FR-002): con el módulo de
-        Cocina activo, cobrar la sesión deja el pedido `kitchen_status==
+    def test_charge_session_con_cocina_activa_y_send_to_kitchen_envia_a_cocina_tras_cobrar(self):
+        """Comportamiento NUEVO (historia "envío a cocina opcional al
+        cobrar"): con el módulo de Cocina activo y `send_to_kitchen=True`
+        explícito, cobrar la sesión deja el pedido `kitchen_status==
         'SIN_PREPARAR'` y `sent_to_kitchen_at` poblado, en la misma
-        operación -- hoy este caso falla porque `kitchen_status` permanece
-        `NULL` tras el cobro."""
+        operación."""
+        s = self._seed_billable_session()
+        tenant = fx.make_tenant_double()
+        data = CloseSessionIn.model_validate({
+            "cash_shift_id": str(s["shift"].id),
+            "billing_mode": "unified",
+            "payments": [self._pago(s["method"].id)],
+            "send_to_kitchen": True,
+        })
+
+        with mock.patch.object(service, "has_module_access", return_value=True):
+            service.charge_session(s["db"], s["ts"].id, data, s["cashier"], tenant=tenant)
+
+        s["db"].refresh(s["order"])
+        self.assertEqual(s["order"].payment_status, "PAID")
+        self.assertEqual(s["order"].kitchen_status, "SIN_PREPARAR")
+        self.assertIsNotNone(s["order"].sent_to_kitchen_at)
+
+    def test_charge_session_con_cocina_activa_sin_send_to_kitchen_no_envia_a_cocina(self):
+        """Comportamiento NUEVO (historia "envío a cocina opcional al
+        cobrar"): `send_to_kitchen` default es False -- con el módulo de
+        Cocina activo pero sin pedirlo explícitamente, cobrar ya NO envía a
+        cocina (antes de esta historia era automático, spec 153)."""
         s = self._seed_billable_session()
         tenant = fx.make_tenant_double()
         data = CloseSessionIn.model_validate({
@@ -477,8 +499,8 @@ class TestTableSessionsService(unittest.TestCase):
 
         s["db"].refresh(s["order"])
         self.assertEqual(s["order"].payment_status, "PAID")
-        self.assertEqual(s["order"].kitchen_status, "SIN_PREPARAR")
-        self.assertIsNotNone(s["order"].sent_to_kitchen_at)
+        self.assertIsNone(s["order"].kitchen_status)
+        self.assertIsNone(s["order"].sent_to_kitchen_at)
 
     def test_assert_closable_con_cocina_activa_no_exige_entrega_previa(self):
         """Comportamiento NUEVO (spec 153, FR-001/FR-003): para un tenant con
@@ -523,6 +545,7 @@ class TestTableSessionsService(unittest.TestCase):
             "cash_shift_id": str(s["shift"].id),
             "billing_mode": "unified",
             "payments": [self._pago(s["method"].id)],
+            "send_to_kitchen": True,
         })
 
         with mock.patch.object(service, "has_module_access", return_value=True):
