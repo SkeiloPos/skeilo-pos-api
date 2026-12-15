@@ -166,6 +166,19 @@ class CloseSessionIn(BaseModel):
                     "facturables de la sesión (comportamiento actual).",
     )
 
+    # historia "envío a cocina opcional al cobrar": antes, con el módulo de
+    # Cocina activo, cobrar una sesión de mesa enviaba el pedido a cocina
+    # automáticamente, sin importar el canal (POS o QR_MENU). Ahora el cajero
+    # decide: default False, el envío a cocina queda siempre manual (vía
+    # POST /orders/{id}/send-to-kitchen) salvo que se pida aquí explícitamente.
+    send_to_kitchen: bool = Field(
+        False,
+        description="Si True y el módulo de Cocina está activo, envía a cocina "
+                    "los pedidos de mesa cobrados en esta transacción, como parte "
+                    "del mismo paso de cobro. Default False: cobrar ya no envía a "
+                    "cocina por sí solo.",
+    )
+
 
 class CloseSessionResponse(BaseModel):
     table_session: TableSessionResponse
