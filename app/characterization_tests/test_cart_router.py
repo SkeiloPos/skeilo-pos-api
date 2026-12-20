@@ -340,6 +340,30 @@ class TestCartRouter(unittest.TestCase):
         resp2 = cart_router.my_orders(_FakeRequest(headers={"if-none-match": etag}), ctx=ctx)
         self.assertEqual(resp2.status_code, 304)
 
+    def test_my_orders_endpoint_incluye_current_payment_attempt(self):
+        """Regresión: `json_or_304` serializaba los pedidos ORM crudos sin
+        validarlos primero contra `OrderResponse`, y pydantic-core los
+        serializa entonces best-effort (duck-typing), que no resuelve el
+        `current_payment_attempt` (depende de la relación `payment_attempts`
+        + la propiedad `payment_method_name`/`is_cash` del intento, no de una
+        columna) y lo omite del JSON por completo."""
+        db, table, ts, participant = self._seed_session()
+        variant = self._seed_variant(db)
+        nequi = cart_fixtures.make_payment_method(
+            db, name="Nequi", is_cash=False, type="transfer", payment_info={"numero": "3001234567"},
+        )
+        service.add_item(db, participant.id, CartItemIn(product_variant_id=variant.id, quantity=1))
+        service.submit_cart(db, participant, nequi.id)
+        ctx = self._ctx(db, table, ts, participant)
+
+        resp = cart_router.my_orders(_FakeRequest(), ctx=ctx)
+        import json
+        body = json.loads(resp.body)
+
+        self.assertIsNotNone(body[0]["current_payment_attempt"])
+        self.assertEqual(body[0]["current_payment_attempt"]["payment_method_name"], "Nequi")
+        self.assertEqual(body[0]["current_payment_attempt"]["is_cash"], False)
+
     # ------------------------------------------- POST /cart/orders/{id}/cancel (T033)
 
     def test_cancel_my_order_endpoint(self):

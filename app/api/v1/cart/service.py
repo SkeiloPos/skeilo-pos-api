@@ -820,11 +820,18 @@ def _has_pending_payment(db: Session, participant_id: UUID) -> bool:
     participante tiene al menos un pedido propio, no cancelado, cuyo intento de
     pago vigente (el más reciente) no está completamente confirmado? Solo mira
     pedidos propios de este participante — un pedido pendiente de otro comensal
-    de la misma mesa no cuenta (Clarificación Q2)."""
+    de la misma mesa no cuenta (Clarificación Q2).
+
+    `payment_status == 'PAID'` también cierra la deuda: el cajero puede cobrar
+    el pedido completo desde caja (crea una `Sale`) sin pasar por la
+    confirmación puntual del `OrderPaymentAttempt`, que entonces queda huérfano
+    en `'pendiente'` para siempre — son dos señales de "ya está pagado"
+    independientes entre sí, y cualquiera de las dos basta."""
     orders = db.execute(
         select(CustomerOrder.id).where(
             CustomerOrder.participant_id == participant_id,
             CustomerOrder.status != "cancelada",
+            CustomerOrder.payment_status != "PAID",
         )
     ).scalars().all()
     if not orders:

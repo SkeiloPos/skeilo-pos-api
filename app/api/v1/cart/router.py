@@ -216,7 +216,14 @@ def my_orders(request: Request, ctx: SessionContext = Depends(get_session_contex
     mode = plan_service.get_qr_payment_instruction_mode(ctx.db, ctx.tenant)
     for order in orders:
         order.qr_payment_instruction_mode = mode
-    return json_or_304(request, _ORDERS_ADAPTER, orders)
+    # `dump_json` sobre los ORM crudos no valida -- pydantic-core los
+    # serializa best-effort (duck-typing) y pierde los campos computados que
+    # dependen de relaciones/properties anidadas, como `current_payment_attempt`
+    # (mismo bug ya corregido en `orders/router.py`, ver su comentario).
+    # Validar primero (igual que ya hace `response_model` en el resto de
+    # rutas) corrige esto sin cambiar el contrato.
+    validated = [OrderResponse.model_validate(o) for o in orders]
+    return json_or_304(request, _ORDERS_ADAPTER, validated)
 
 
 @router.post(
