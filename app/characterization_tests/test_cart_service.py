@@ -629,6 +629,26 @@ class TestCartService(unittest.TestCase):
         with self.assertRaises(PendingPaymentExit):
             service.leave_session(db, participant_luis)
 
+    def test_leave_session_permite_salir_con_pedido_cobrado_por_caja_aunque_el_intento_siga_pendiente(self):
+        """Regresión: el cajero puede cobrar el pedido completo desde caja
+        (deja `payment_status='PAID'`) sin pasar por la confirmación puntual
+        del `OrderPaymentAttempt`, que entonces queda huérfano en
+        `'pendiente'`. Esa `payment_status='PAID'` por sí sola debe bastar
+        para no bloquear la salida -- antes de este fix, un comensal ya
+        cobrado quedaba atrapado sin poder salir de la mesa."""
+        db, table, ts, participant = self._seed_session()
+        variant, _, _ = self._seed_variant(db)
+        nequi = cart_fixtures.make_payment_method(
+            db, name=f"nequi-{uuid4()}", is_cash=False, type="transfer"
+        )
+        service.add_item(db, participant.id, CartItemIn(product_variant_id=variant.id, quantity=1))
+        order = service.submit_cart(db, participant, nequi.id)
+        order.payment_status = "PAID"
+        db.commit()
+
+        service.leave_session(db, participant)
+        self.assertEqual(participant.status, "closed")
+
     def test_leave_session_ignora_pedido_cancelado(self):
         """FR-009: un pedido propio ya CANCELADO no cuenta como pendiente."""
         db, table, ts, participant = self._seed_session()
