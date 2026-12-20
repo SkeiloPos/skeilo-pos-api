@@ -1,0 +1,7 @@
+01 01-auditoria-legado Auditoría del código legado
+02 02-ficha-producto Ficha del producto existente
+03 03-prd-iteracion PRD de la próxima iteración
+04 04-spec-arquitectura-dominio Especificación, dominio y arquitectura
+05 05-harness-agentico Taller agéntico
+06 06-construccion-calidad Construcción dirigida y calidad
+07 07-despliegue Despliegue
